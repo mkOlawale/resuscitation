@@ -20,13 +20,33 @@
             <a href="{{ route('admin.dashboard') }}" class="text-lg font-bold">ARA Admin</a>
             <button @click="sidebarOpen = false" class="lg:hidden text-navy-300">✕</button>
         </div>
-        <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
-            <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Dashboard</a>
-            <a href="{{ route('admin.categories.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.categories.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Categories</a>
-            <a href="{{ route('admin.courses.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.courses.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Courses</a>
-            <a href="{{ route('admin.coupons.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.coupons.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Coupons</a>
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-navy-300 hover:bg-navy-800 hover:text-white" target="_blank">View Site ↗</a>
-        </nav>
+      <nav class="flex-1 p-4 space-y-1 overflow-y-auto">
+    <a href="{{ route('admin.dashboard') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.dashboard') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Dashboard</a>
+
+    <p class="px-3 pt-3 pb-1 text-xs uppercase tracking-wide text-navy-500">Content</p>
+    <a href="{{ route('admin.courses.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.courses.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Courses</a>
+    <a href="{{ route('admin.categories.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.categories.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Categories</a>
+
+    <p class="px-3 pt-3 pb-1 text-xs uppercase tracking-wide text-navy-500">People</p>
+    <a href="{{ route('admin.students.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.students.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Students</a>
+    <a href="{{ route('admin.instructors.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.instructors.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Instructors</a>
+    <a href="{{ route('admin.enrollments.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.enrollments.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Enrollments</a>
+
+    <p class="px-3 pt-3 pb-1 text-xs uppercase tracking-wide text-navy-500">Commerce</p>
+    <a href="{{ route('admin.payments.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.payments.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Payments</a>
+    <a href="{{ route('admin.coupons.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.coupons.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Coupons</a>
+    <a href="{{ route('admin.certificates.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.certificates.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Certificates</a>
+
+    <p class="px-3 pt-3 pb-1 text-xs uppercase tracking-wide text-navy-500">Engagement</p>
+    <a href="{{ route('admin.reviews.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.reviews.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Reviews</a>
+    <a href="{{ route('admin.messages.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.messages.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Messages</a>
+    <a href="{{ route('admin.notifications.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.notifications.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Notifications</a>
+
+    <p class="px-3 pt-3 pb-1 text-xs uppercase tracking-wide text-navy-500">Analytics</p>
+    <a href="{{ route('admin.reports.index') }}" class="block px-3 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('admin.reports.*') ? 'bg-navy-800 text-white' : 'text-navy-300 hover:bg-navy-800 hover:text-white' }}">Reports</a>
+
+    <a href="{{ route('home') }}" class="block px-3 py-2 rounded-lg text-sm font-medium text-navy-300 hover:bg-navy-800 hover:text-white" target="_blank">View Site ↗</a>
+</nav>
     </aside>
 
     <div class="flex-1 flex flex-col min-w-0">

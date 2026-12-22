@@ -32,22 +32,28 @@ class LessonController extends Controller
         return redirect()->route('admin.courses.modules.lessons.index', [$course, $module])->with('success', 'Lesson created.');
     }
 
-    public function edit(Course $course, CourseModule $module, Lesson $lesson)
-    {
-        return view('admin.lessons.edit', compact('course', 'module', 'lesson'));
-    }
+public function edit(Course $course, CourseModule $module, Lesson $lesson)
+{
+    abort_unless($module->course_id === $course->id, 404);
+    abort_unless($lesson->course_module_id === $module->id, 404);
+    return view('admin.lessons.edit', compact('course', 'module', 'lesson'));
+}
 
-    public function update(LessonRequest $request, Course $course, CourseModule $module, Lesson $lesson)
-    {
-        $lesson->update($request->validated());
-        return redirect()->route('admin.courses.modules.lessons.index', [$course, $module])->with('success', 'Lesson updated.');
-    }
+public function update(LessonRequest $request, Course $course, CourseModule $module, Lesson $lesson)
+{
+    abort_unless($module->course_id === $course->id, 404);
+    abort_unless($lesson->course_module_id === $module->id, 404);
+    $lesson->update($request->validated());
+    return redirect()->route('admin.courses.modules.lessons.index', [$course, $module])->with('success', 'Lesson updated.');
+}
 
-    public function destroy(Course $course, CourseModule $module, Lesson $lesson)
-    {
-        $lesson->delete();
-        return redirect()->route('admin.courses.modules.lessons.index', [$course, $module])->with('success', 'Lesson deleted.');
-    }
+public function destroy(Course $course, CourseModule $module, Lesson $lesson)
+{
+    abort_unless($module->course_id === $course->id, 404);
+    abort_unless($lesson->course_module_id === $module->id, 404);
+    $lesson->delete();
+    return redirect()->route('admin.courses.modules.lessons.index', [$course, $module])->with('success', 'Lesson deleted.');
+}
 
     public function reorder(Course $course, CourseModule $module)
     {

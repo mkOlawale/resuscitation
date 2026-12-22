@@ -30,21 +30,24 @@ class QuizController extends Controller
         return redirect()->route('admin.courses.quizzes.index', $course)->with('success', 'Quiz created.');
     }
 
-    public function edit(Course $course, Quiz $quiz)
-    {
-        $modules = $course->modules()->get();
-        return view('admin.quizzes.edit', compact('course', 'quiz', 'modules'));
-    }
+  public function edit(Course $course, Quiz $quiz)
+{
+    abort_unless($quiz->course_id === $course->id, 404);
+    $modules = $course->modules()->get();
+    return view('admin.quizzes.edit', compact('course', 'quiz', 'modules'));
+}
 
-    public function update(QuizRequest $request, Course $course, Quiz $quiz)
-    {
-        $quiz->update($request->validated());
-        return redirect()->route('admin.courses.quizzes.index', $course)->with('success', 'Quiz updated.');
-    }
+public function update(QuizRequest $request, Course $course, Quiz $quiz)
+{
+    abort_unless($quiz->course_id === $course->id, 404);
+    $quiz->update($request->validated());
+    return redirect()->route('admin.courses.quizzes.index', $course)->with('success', 'Quiz updated.');
+}
 
-    public function destroy(Course $course, Quiz $quiz)
-    {
-        $quiz->delete();
-        return redirect()->route('admin.courses.quizzes.index', $course)->with('success', 'Quiz deleted.');
-    }
+public function destroy(Course $course, Quiz $quiz)
+{
+    abort_unless($quiz->course_id === $course->id, 404);
+    $quiz->delete();
+    return redirect()->route('admin.courses.quizzes.index', $course)->with('success', 'Quiz deleted.');
+}
 }

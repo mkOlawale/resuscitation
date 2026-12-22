@@ -1,15 +1,36 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CertificateController as AdminCertificateController;
+use App\Http\Controllers\Admin\ContactController as AdminContactController;
+use App\Http\Controllers\Admin\CouponController as AdminCouponController;
 use App\Http\Controllers\Admin\CourseController as AdminCourseController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\EnrollmentController as AdminEnrollmentController;
+use App\Http\Controllers\Admin\InstructorController as AdminInstructorController;
 use App\Http\Controllers\Admin\LessonController as AdminLessonController;
 use App\Http\Controllers\Admin\ModuleController as AdminModuleController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
+use App\Http\Controllers\Admin\QuizController as AdminQuizController;
+use App\Http\Controllers\Admin\QuizQuestionController as AdminQuizQuestionController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\StudentController as AdminStudentController;
+use App\Http\Controllers\Instructor\CourseController as InstructorCourseController;
+use App\Http\Controllers\Instructor\DashboardController as InstructorDashboardController;
+use App\Http\Controllers\Public\CertificateVerificationController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\CourseController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\NewsletterController;
 use App\Http\Controllers\Public\PageController;
+use App\Http\Controllers\Student\CertificateController as StudentCertificateController;
+use App\Http\Controllers\Student\DashboardController as StudentDashboardController;
+use App\Http\Controllers\Student\LearningController;
+use App\Http\Controllers\Student\PaymentController as StudentPaymentController;
+use App\Http\Controllers\Student\QuizController as StudentQuizController;
+use App\Http\Controllers\WebhookController;
 use Illuminate\Support\Facades\Route;
 
 // Public
@@ -27,34 +48,46 @@ Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/refund-policy', [PageController::class, 'refund'])->name('refund');
 Route::get('/sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [PageController::class, 'robots'])->name('robots');
+Route::get('/verify-certificate', [CertificateVerificationController::class, 'show'])->name('certificates.verify');
+Route::post('/verify-certificate', [CertificateVerificationController::class, 'verify'])->name('certificates.verify.submit')->middleware('throttle:10,1');
 
-Route::post('/webhooks/paystack', [\App\Http\Controllers\WebhookController::class, 'paystack'])->name('webhooks.paystack');
-Route::post('/webhooks/flutterwave', [\App\Http\Controllers\WebhookController::class, 'flutterwave'])->name('webhooks.flutterwave');
+// Webhooks
+Route::post('/webhooks/paystack', [WebhookController::class, 'paystack'])->name('webhooks.paystack');
+Route::post('/webhooks/flutterwave', [WebhookController::class, 'flutterwave'])->name('webhooks.flutterwave');
 
-// Authenticated
+// Student
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [\App\Http\Controllers\Student\DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
 
-    // Learning
-    Route::post('/learn/{course}/start', [\App\Http\Controllers\Student\LearningController::class, 'start'])->name('learn.start');
-    Route::get('/learn/{course}/lesson/{lesson}', [\App\Http\Controllers\Student\LearningController::class, 'lesson'])->name('learn.lesson');
-    Route::post('/learn/{course}/lesson/{lesson}/complete', [\App\Http\Controllers\Student\LearningController::class, 'completeLesson'])->name('learn.complete');
-    Route::post('/learn/{course}/lesson/{lesson}/bookmark', [\App\Http\Controllers\Student\LearningController::class, 'toggleBookmark'])->name('learn.bookmark');
-    Route::post('/learn/{course}/lesson/{lesson}/notes', [\App\Http\Controllers\Student\LearningController::class, 'saveNote'])->name('learn.notes.store');
-    Route::delete('/learn/{course}/lesson/{lesson}/notes/{note}', [\App\Http\Controllers\Student\LearningController::class, 'deleteNote'])->name('learn.notes.delete');
+    Route::post('/learn/{course}/start', [LearningController::class, 'start'])->name('learn.start');
+    Route::get('/learn/{course}/lesson/{lesson}', [LearningController::class, 'lesson'])->name('learn.lesson');
+    Route::post('/learn/{course}/lesson/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('learn.complete');
+    Route::post('/learn/{course}/lesson/{lesson}/bookmark', [LearningController::class, 'toggleBookmark'])->name('learn.bookmark');
+    Route::post('/learn/{course}/lesson/{lesson}/notes', [LearningController::class, 'saveNote'])->name('learn.notes.store');
+    Route::delete('/learn/{course}/lesson/{lesson}/notes/{note}', [LearningController::class, 'deleteNote'])->name('learn.notes.delete');
 
-    // Quizzes
-Route::get('/learn/{course}/quizzes/{quiz}', [\App\Http\Controllers\Student\QuizController::class, 'show'])->name('quizzes.show');
-Route::post('/learn/{course}/quizzes/{quiz}/start', [\App\Http\Controllers\Student\QuizController::class, 'start'])->name('quizzes.start');
-Route::get('/learn/{course}/quizzes/{quiz}/attempt/{attempt}', [\App\Http\Controllers\Student\QuizController::class, 'take'])->name('quizzes.take');
-Route::post('/learn/{course}/quizzes/{quiz}/attempt/{attempt}/submit', [\App\Http\Controllers\Student\QuizController::class, 'submit'])->name('quizzes.submit');
-Route::get('/learn/{course}/quizzes/{quiz}/attempt/{attempt}/result', [\App\Http\Controllers\Student\QuizController::class, 'result'])->name('quizzes.result');
+    Route::get('/learn/{course}/quizzes/{quiz}', [StudentQuizController::class, 'show'])->name('quizzes.show');
+    Route::post('/learn/{course}/quizzes/{quiz}/start', [StudentQuizController::class, 'start'])->name('quizzes.start');
+    Route::get('/learn/{course}/quizzes/{quiz}/attempt/{attempt}', [StudentQuizController::class, 'take'])->name('quizzes.take');
+    Route::post('/learn/{course}/quizzes/{quiz}/attempt/{attempt}/submit', [StudentQuizController::class, 'submit'])->name('quizzes.submit');
+    Route::get('/learn/{course}/quizzes/{quiz}/attempt/{attempt}/result', [StudentQuizController::class, 'result'])->name('quizzes.result');
 
-// Payments
-Route::get('/checkout/{course}', [\App\Http\Controllers\Student\PaymentController::class, 'checkout'])->name('checkout');
-Route::post('/checkout/{course}', [\App\Http\Controllers\Student\PaymentController::class, 'initiate'])->name('checkout.initiate')->middleware('throttle:5,1');
-Route::get('/payment/callback', [\App\Http\Controllers\Student\PaymentController::class, 'callback'])->name('payment.callback');
+    Route::get('/checkout/{course}', [StudentPaymentController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout/{course}', [StudentPaymentController::class, 'initiate'])->name('checkout.initiate')->middleware('throttle:5,1');
+    Route::get('/payment/callback', [StudentPaymentController::class, 'callback'])->name('payment.callback');
 
+    Route::get('/certificates', [StudentCertificateController::class, 'index'])->name('certificates.index');
+    Route::get('/certificates/{certificate}', [StudentCertificateController::class, 'show'])->name('certificates.show');
+    Route::get('/certificates/{certificate}/download', [StudentCertificateController::class, 'download'])->name('certificates.download');
+
+    Route::post('/courses/{course}/reviews', [\App\Http\Controllers\Student\ReviewController::class, 'store'])->name('courses.reviews.store');
+});
+
+// Instructor
+Route::middleware(['auth', 'verified', 'instructor'])->prefix('instructor')->name('instructor.')->group(function () {
+    Route::get('/', [InstructorDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/courses', [InstructorCourseController::class, 'index'])->name('courses.index');
+    Route::get('/courses/{course}/students', [InstructorCourseController::class, 'students'])->name('courses.students');
 });
 
 // Admin
@@ -91,25 +124,70 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
             Route::delete('/{lesson}', [AdminLessonController::class, 'destroy'])->name('destroy');
         });
     });
-    Route::resource('coupons', \App\Http\Controllers\Admin\CouponController::class)->except(['show']);
-     // Quizzes
-        Route::prefix('courses/{course}/quizzes')->name('courses.quizzes.')->group(function () {
-            Route::get('/', [\App\Http\Controllers\Admin\QuizController::class, 'index'])->name('index');
-            Route::get('/create', [\App\Http\Controllers\Admin\QuizController::class, 'create'])->name('create');
-            Route::post('/', [\App\Http\Controllers\Admin\QuizController::class, 'store'])->name('store');
-            Route::get('/{quiz}/edit', [\App\Http\Controllers\Admin\QuizController::class, 'edit'])->name('edit');
-            Route::put('/{quiz}', [\App\Http\Controllers\Admin\QuizController::class, 'update'])->name('update');
-            Route::delete('/{quiz}', [\App\Http\Controllers\Admin\QuizController::class, 'destroy'])->name('destroy');
 
-            Route::prefix('{quiz}/questions')->name('questions.')->group(function () {
-                Route::get('/', [\App\Http\Controllers\Admin\QuizQuestionController::class, 'index'])->name('index');
-                Route::get('/create', [\App\Http\Controllers\Admin\QuizQuestionController::class, 'create'])->name('create');
-                Route::post('/', [\App\Http\Controllers\Admin\QuizQuestionController::class, 'store'])->name('store');
-                Route::get('/{question}/edit', [\App\Http\Controllers\Admin\QuizQuestionController::class, 'edit'])->name('edit');
-                Route::put('/{question}', [\App\Http\Controllers\Admin\QuizQuestionController::class, 'update'])->name('update');
-                Route::delete('/{question}', [\App\Http\Controllers\Admin\QuizQuestionController::class, 'destroy'])->name('destroy');
-            });
+    // Quizzes
+    Route::prefix('courses/{course}/quizzes')->name('courses.quizzes.')->group(function () {
+        Route::get('/', [AdminQuizController::class, 'index'])->name('index');
+        Route::get('/create', [AdminQuizController::class, 'create'])->name('create');
+        Route::post('/', [AdminQuizController::class, 'store'])->name('store');
+        Route::get('/{quiz}/edit', [AdminQuizController::class, 'edit'])->name('edit');
+        Route::put('/{quiz}', [AdminQuizController::class, 'update'])->name('update');
+        Route::delete('/{quiz}', [AdminQuizController::class, 'destroy'])->name('destroy');
+
+        Route::prefix('{quiz}/questions')->name('questions.')->group(function () {
+            Route::get('/', [AdminQuizQuestionController::class, 'index'])->name('index');
+            Route::get('/create', [AdminQuizQuestionController::class, 'create'])->name('create');
+            Route::post('/', [AdminQuizQuestionController::class, 'store'])->name('store');
+            Route::get('/{question}/edit', [AdminQuizQuestionController::class, 'edit'])->name('edit');
+            Route::put('/{question}', [AdminQuizQuestionController::class, 'update'])->name('update');
+            Route::delete('/{question}', [AdminQuizQuestionController::class, 'destroy'])->name('destroy');
         });
+    });
+
+    // Coupons
+    Route::resource('coupons', AdminCouponController::class)->except(['show']);
+
+    // Certificates
+    Route::get('certificates', [AdminCertificateController::class, 'index'])->name('certificates.index');
+    Route::get('certificates/{certificate}', [AdminCertificateController::class, 'show'])->name('certificates.show');
+    Route::post('certificates/{certificate}/revoke', [AdminCertificateController::class, 'revoke'])->name('certificates.revoke');
+    Route::post('certificates/{certificate}/restore', [AdminCertificateController::class, 'restore'])->name('certificates.restore');
+
+    // Students
+    Route::get('students', [AdminStudentController::class, 'index'])->name('students.index');
+    Route::get('students/{student}', [AdminStudentController::class, 'show'])->name('students.show');
+
+    // Instructors
+    Route::resource('instructors', AdminInstructorController::class)->except(['show']);
+
+    // Enrollments
+    Route::get('enrollments', [AdminEnrollmentController::class, 'index'])->name('enrollments.index');
+    Route::get('enrollments/create', [AdminEnrollmentController::class, 'create'])->name('enrollments.create');
+    Route::post('enrollments', [AdminEnrollmentController::class, 'store'])->name('enrollments.store');
+    Route::delete('enrollments/{enrollment}', [AdminEnrollmentController::class, 'destroy'])->name('enrollments.destroy');
+
+    // Payments
+    Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
+    Route::get('payments/{payment}', [AdminPaymentController::class, 'show'])->name('payments.show');
+    Route::post('payments/{payment}/refund', [AdminPaymentController::class, 'refund'])->name('payments.refund');
+
+    // Reviews
+    Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
+    Route::post('reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
+    Route::post('reviews/{review}/reject', [AdminReviewController::class, 'reject'])->name('reviews.reject');
+    Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // Messages
+    Route::get('messages', [AdminContactController::class, 'index'])->name('messages.index');
+    Route::get('messages/{message}', [AdminContactController::class, 'show'])->name('messages.show');
+    Route::delete('messages/{message}', [AdminContactController::class, 'destroy'])->name('messages.destroy');
+
+    // Reports
+    Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
+
+    // Notifications
+    Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/send', [AdminNotificationController::class, 'send'])->name('notifications.send');
 });
 
 require __DIR__.'/auth.php';

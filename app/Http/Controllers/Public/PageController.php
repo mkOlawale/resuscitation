@@ -35,16 +35,26 @@ class PageController extends Controller
         return view('public.learning-paths', compact('paths'));
     }
 
-    public function sitemap()
-    {
-        $courses = Course::where('is_published', true)->select('slug', 'updated_at')->get();
-        $xml = view('public.sitemap', compact('courses'))->render();
-        return response($xml, 200)->header('Content-Type', 'application/xml');
-    }
+ public function sitemap()
+{
+    $courses = Course::where('is_published', true)->select('slug', 'updated_at')->get();
+    $categories = \App\Models\Category::select('slug', 'updated_at')->get();
+    $xml = view('public.sitemap', compact('courses', 'categories'))->render();
+    return response($xml, 200)->header('Content-Type', 'application/xml');
+}
 
-    public function robots()
-    {
-        $content = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /dashboard\nSitemap: ".url('/sitemap.xml')."\n";
-        return response($content, 200)->header('Content-Type', 'text/plain');
-    }
+public function robots()
+{
+    $content = "User-agent: *\n";
+    $content .= "Allow: /\n";
+    $content .= "Disallow: /admin\n";
+    $content .= "Disallow: /dashboard\n";
+    $content .= "Disallow: /instructor\n";
+    $content .= "Disallow: /learn/\n";
+    $content .= "Disallow: /checkout/\n";
+    $content .= "Disallow: /payment/\n";
+    $content .= "Disallow: /certificates\n";
+    $content .= "Sitemap: " . url('/sitemap.xml') . "\n";
+    return response($content, 200)->header('Content-Type', 'text/plain');
+}
 }

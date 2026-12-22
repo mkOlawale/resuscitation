@@ -54,14 +54,18 @@ class QuizQuestionController extends Controller
         return redirect()->route('admin.courses.quizzes.questions.index', [$course, $quiz])->with('success', 'Question added.');
     }
 
-    public function edit(Course $course, Quiz $quiz, QuizQuestion $question)
-    {
-        $question->load('options');
-        return view('admin.quizzes.questions.edit', compact('course', 'quiz', 'question'));
-    }
+ public function edit(Course $course, Quiz $quiz, QuizQuestion $question)
+{
+    abort_unless($quiz->course_id === $course->id, 404);
+    abort_unless($question->quiz_id === $quiz->id, 404);
+    $question->load('options');
+    return view('admin.quizzes.questions.edit', compact('course', 'quiz', 'question'));
+}
 
-    public function update(Request $request, Course $course, Quiz $quiz, QuizQuestion $question)
-    {
+  public function update(Request $request, Course $course, Quiz $quiz, QuizQuestion $question)
+{
+    abort_unless($quiz->course_id === $course->id, 404);
+    abort_unless($question->quiz_id === $quiz->id, 404);
         $validated = $this->validateQuestion($request);
 
         DB::transaction(function () use ($validated, $question) {
@@ -93,11 +97,13 @@ class QuizQuestionController extends Controller
         return redirect()->route('admin.courses.quizzes.questions.index', [$course, $quiz])->with('success', 'Question updated.');
     }
 
-    public function destroy(Course $course, Quiz $quiz, QuizQuestion $question)
-    {
-        $question->delete();
-        return redirect()->route('admin.courses.quizzes.questions.index', [$course, $quiz])->with('success', 'Question deleted.');
-    }
+public function destroy(Course $course, Quiz $quiz, QuizQuestion $question)
+{
+    abort_unless($quiz->course_id === $course->id, 404);
+    abort_unless($question->quiz_id === $quiz->id, 404);
+    $question->delete();
+    return redirect()->route('admin.courses.quizzes.questions.index', [$course, $quiz])->with('success', 'Question deleted.');
+}
 
     private function validateQuestion(Request $request): array
     {

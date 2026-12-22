@@ -20,26 +20,30 @@ class PaymentController extends Controller
         return view('student.checkout', compact('course'));
     }
 
-    public function initiate(Request $request, Course $course)
-    {
-        $validated = $request->validate([
-            'provider' => ['required', 'in:paystack,flutterwave'],
-            'coupon_code' => ['nullable', 'string', 'max:50'],
-        ]);
-
-        $result = $this->payments->initiate(
-            auth()->user(),
-            $course,
-            $validated['coupon_code'] ?? null,
-            $validated['provider']
-        );
-
-        if (isset($result['error'])) {
-            return back()->with('error', $result['error'])->withInput();
-        }
-
-        return redirect()->away($result['redirect']);
+ public function initiate(Request $request, Course $course)
+{
+    if (auth()->user()->hasAccessTo($course)) {
+        return redirect()->route('learn.start', $course)->with('success', 'You already have access to this course.');
     }
+
+    $validated = $request->validate([
+        'provider' => ['required', 'in:paystack,flutterwave'],
+        'coupon_code' => ['nullable', 'string', 'max:50'],
+    ]);
+
+    $result = $this->payments->initiate(
+        auth()->user(),
+        $course,
+        $validated['coupon_code'] ?? null,
+        $validated['provider']
+    );
+
+    if (isset($result['error'])) {
+        return back()->with('error', $result['error'])->withInput();
+    }
+
+    return redirect()->away($result['redirect']);
+}
 
     public function callback(Request $request)
     {

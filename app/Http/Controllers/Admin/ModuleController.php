@@ -31,22 +31,25 @@ class ModuleController extends Controller
         return redirect()->route('admin.courses.modules.index', $course)->with('success', 'Module created.');
     }
 
-    public function edit(Course $course, CourseModule $module)
-    {
-        return view('admin.modules.edit', compact('course', 'module'));
-    }
+public function edit(Course $course, CourseModule $module)
+{
+    abort_unless($module->course_id === $course->id, 404);
+    return view('admin.modules.edit', compact('course', 'module'));
+}
 
-    public function update(ModuleRequest $request, Course $course, CourseModule $module)
-    {
-        $module->update($request->validated());
-        return redirect()->route('admin.courses.modules.index', $course)->with('success', 'Module updated.');
-    }
+public function update(ModuleRequest $request, Course $course, CourseModule $module)
+{
+    abort_unless($module->course_id === $course->id, 404);
+    $module->update($request->validated());
+    return redirect()->route('admin.courses.modules.index', $course)->with('success', 'Module updated.');
+}
 
-    public function destroy(Course $course, CourseModule $module)
-    {
-        $module->delete();
-        return redirect()->route('admin.courses.modules.index', $course)->with('success', 'Module deleted.');
-    }
+public function destroy(Course $course, CourseModule $module)
+{
+    abort_unless($module->course_id === $course->id, 404);
+    $module->delete();
+    return redirect()->route('admin.courses.modules.index', $course)->with('success', 'Module deleted.');
+}
 
     public function reorder(Course $course)
     {

@@ -33,8 +33,22 @@ class User extends Authenticatable implements MustVerifyEmail
     return LessonProgress::where('user_id', $this->id)->where('lesson_id', $lessonId)->first();
 }
 
+public function coursesAsInstructor()
+{
+    return $this->hasMany(Course::class, 'instructor_id');
+}
+
 public function enrollments()
 {
-    return $this->hasMany(Enrollment::class);
+    return $this->hasMany(\App\Models\Enrollment::class);
+}
+
+public function hasAccessTo(Course $course): bool
+{
+    if ($this->is_admin) return true;
+    return \App\Models\Enrollment::where('user_id', $this->id)
+        ->where('course_id', $course->id)
+        ->where(fn($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()))
+        ->exists();
 }
 }
