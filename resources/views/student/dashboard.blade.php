@@ -8,7 +8,7 @@
     <p class="mt-1 text-navy-200 text-sm">Continue your learning journey.</p>
 </x-card>
 
-<div class="grid grid-cols-3 gap-4 mb-6">
+<div class="grid grid-cols-3 gap-4 mb-6"> 
     <x-stat-card label="Enrolled" :value="$stats['enrolled']" />
     <x-stat-card label="In Progress" :value="$stats['in_progress']" />
     <x-stat-card label="Completed" :value="$stats['completed']" />

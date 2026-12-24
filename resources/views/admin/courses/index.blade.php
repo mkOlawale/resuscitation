@@ -61,6 +61,7 @@
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
                             <a href="{{ route('admin.courses.modules.index', $course) }}" class="text-xs text-navy-600 hover:text-teal-600">Modules</a>
+                              <a href="{{ route('admin.courses.quizzes.index', $course) }}" class="ml-2 text-xs text-navy-600 hover:text-teal-600">Quizzes</a>
                             <a href="{{ route('admin.courses.preview', $course) }}" class="ml-2 text-xs text-navy-600 hover:text-teal-600">Preview</a>
                             <a href="{{ route('admin.courses.edit', $course) }}" class="ml-2 text-xs text-teal-600 hover:underline">Edit</a>
                             <form method="POST" action="{{ route('admin.courses.destroy', $course) }}" class="inline ml-2" onsubmit="return confirm('Delete this course?')">

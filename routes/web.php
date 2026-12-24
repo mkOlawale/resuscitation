@@ -57,7 +57,19 @@ Route::post('/webhooks/flutterwave', [WebhookController::class, 'flutterwave'])-
 
 // Student
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [StudentDashboardController::class, 'index'])->name('dashboard');
+    
+       Route::get('/dashboard', function () {
+        $user = auth()->user();
+        if ($user->is_admin) {
+            return redirect()->route('admin.dashboard');
+        }
+        if ($user->is_instructor) {
+            return redirect()->route('instructor.dashboard');
+        }
+        return redirect()->route('student.dashboard');
+    })->name('dashboard');
+
+    Route::get('/student/dashboard', [StudentDashboardController::class, 'index'])->name('student.dashboard');
 
     Route::post('/learn/{course}/start', [LearningController::class, 'start'])->name('learn.start');
     Route::get('/learn/{course}/lesson/{lesson}', [LearningController::class, 'lesson'])->name('learn.lesson');
@@ -94,16 +106,13 @@ Route::middleware(['auth', 'verified', 'instructor'])->prefix('instructor')->nam
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // Categories
     Route::resource('categories', AdminCategoryController::class)->except(['show']);
 
-    // Courses
     Route::resource('courses', AdminCourseController::class);
     Route::post('courses/{course}/toggle-publish', [AdminCourseController::class, 'togglePublish'])->name('courses.toggle-publish');
     Route::post('courses/{course}/toggle-featured', [AdminCourseController::class, 'toggleFeatured'])->name('courses.toggle-featured');
     Route::get('courses/{course}/preview', [AdminCourseController::class, 'preview'])->name('courses.preview');
 
-    // Modules
     Route::prefix('courses/{course}/modules')->name('courses.modules.')->group(function () {
         Route::get('/', [AdminModuleController::class, 'index'])->name('index');
         Route::get('/create', [AdminModuleController::class, 'create'])->name('create');
@@ -113,7 +122,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         Route::put('/{module}', [AdminModuleController::class, 'update'])->name('update');
         Route::delete('/{module}', [AdminModuleController::class, 'destroy'])->name('destroy');
 
-        // Lessons
         Route::prefix('{module}/lessons')->name('lessons.')->group(function () {
             Route::get('/', [AdminLessonController::class, 'index'])->name('index');
             Route::get('/create', [AdminLessonController::class, 'create'])->name('create');
@@ -125,7 +133,6 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         });
     });
 
-    // Quizzes
     Route::prefix('courses/{course}/quizzes')->name('courses.quizzes.')->group(function () {
         Route::get('/', [AdminQuizController::class, 'index'])->name('index');
         Route::get('/create', [AdminQuizController::class, 'create'])->name('create');
@@ -144,48 +151,38 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         });
     });
 
-    // Coupons
     Route::resource('coupons', AdminCouponController::class)->except(['show']);
 
-    // Certificates
     Route::get('certificates', [AdminCertificateController::class, 'index'])->name('certificates.index');
     Route::get('certificates/{certificate}', [AdminCertificateController::class, 'show'])->name('certificates.show');
     Route::post('certificates/{certificate}/revoke', [AdminCertificateController::class, 'revoke'])->name('certificates.revoke');
     Route::post('certificates/{certificate}/restore', [AdminCertificateController::class, 'restore'])->name('certificates.restore');
 
-    // Students
     Route::get('students', [AdminStudentController::class, 'index'])->name('students.index');
     Route::get('students/{student}', [AdminStudentController::class, 'show'])->name('students.show');
 
-    // Instructors
     Route::resource('instructors', AdminInstructorController::class)->except(['show']);
 
-    // Enrollments
     Route::get('enrollments', [AdminEnrollmentController::class, 'index'])->name('enrollments.index');
     Route::get('enrollments/create', [AdminEnrollmentController::class, 'create'])->name('enrollments.create');
     Route::post('enrollments', [AdminEnrollmentController::class, 'store'])->name('enrollments.store');
     Route::delete('enrollments/{enrollment}', [AdminEnrollmentController::class, 'destroy'])->name('enrollments.destroy');
 
-    // Payments
     Route::get('payments', [AdminPaymentController::class, 'index'])->name('payments.index');
     Route::get('payments/{payment}', [AdminPaymentController::class, 'show'])->name('payments.show');
     Route::post('payments/{payment}/refund', [AdminPaymentController::class, 'refund'])->name('payments.refund');
 
-    // Reviews
     Route::get('reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
     Route::post('reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
     Route::post('reviews/{review}/reject', [AdminReviewController::class, 'reject'])->name('reviews.reject');
     Route::delete('reviews/{review}', [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 
-    // Messages
     Route::get('messages', [AdminContactController::class, 'index'])->name('messages.index');
     Route::get('messages/{message}', [AdminContactController::class, 'show'])->name('messages.show');
     Route::delete('messages/{message}', [AdminContactController::class, 'destroy'])->name('messages.destroy');
 
-    // Reports
     Route::get('reports', [AdminReportController::class, 'index'])->name('reports.index');
 
-    // Notifications
     Route::get('notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/send', [AdminNotificationController::class, 'send'])->name('notifications.send');
 });

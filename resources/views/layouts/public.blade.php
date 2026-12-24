@@ -13,10 +13,10 @@
     <link rel="canonical" href="{{ url()->current() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="font-sans antialiased bg-navy-50 text-navy-900 min-h-screen flex flex-col">
+<body class="font-sans antialiased bg-navy-50 text-navy-900 min-h-screen flex flex-col pb-16 lg:pb-0">
 
 {{-- NAV --}}
-<header x-data="{ mobileOpen: false, coursesOpen: false }" class="bg-white border-b border-navy-100 sticky top-0 z-40">
+<header x-data="{ coursesOpen: false }" class="bg-white border-b border-navy-100 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex justify-between items-center h-16">
             <a href="{{ route('home') }}" class="flex items-center gap-2">
@@ -44,34 +44,12 @@
 
             <div class="hidden lg:flex items-center gap-3">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="text-sm font-medium text-navy-700 hover:text-teal-600">Dashboard</a>
+                    <a href="{{ auth()->user()->is_admin ? route('admin.dashboard') : (auth()->user()->is_instructor ? route('instructor.dashboard') : route('student.dashboard')) }}" class="text-sm font-medium text-navy-700 hover:text-teal-600">Dashboard</a>
                 @else
                     <a href="{{ route('login') }}" class="text-sm font-medium text-navy-700 hover:text-teal-600">Login</a>
                     <a href="{{ route('register') }}" class="text-sm font-medium text-white bg-navy-800 px-4 py-2 rounded-lg hover:bg-navy-900">Register</a>
                 @endauth
                 <a href="{{ route('courses.index') }}" class="text-sm font-medium text-white bg-teal-500 px-4 py-2 rounded-lg hover:bg-teal-600">Explore Courses</a>
-            </div>
-
-            <button @click="mobileOpen = !mobileOpen" class="lg:hidden p-2 text-navy-700">
-                <svg x-show="!mobileOpen" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                <svg x-show="mobileOpen" x-cloak class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-        </div>
-    </div>
-
-    <div x-show="mobileOpen" x-cloak x-transition class="lg:hidden border-t border-navy-100 bg-white">
-        <div class="px-4 py-4 space-y-1">
-            <a href="{{ route('courses.index') }}" class="block px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 rounded-lg">All Courses</a>
-            <a href="{{ route('learning-paths.index') }}" class="block px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 rounded-lg">Learning Paths</a>
-            <a href="{{ route('about') }}" class="block px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 rounded-lg">About</a>
-            <a href="{{ route('contact') }}" class="block px-3 py-2 text-sm font-medium text-navy-800 hover:bg-navy-50 rounded-lg">Contact</a>
-            <div class="pt-3 border-t border-navy-100 space-y-2">
-                @auth
-                    <a href="{{ route('dashboard') }}" class="block text-sm font-medium text-navy-800">Dashboard</a>
-                @else
-                    <a href="{{ route('login') }}" class="block text-sm font-medium text-navy-800">Login</a>
-                    <a href="{{ route('register') }}" class="block text-sm font-medium text-white bg-navy-800 px-4 py-2 rounded-lg text-center">Register</a>
-                @endauth
             </div>
         </div>
     </div>
@@ -128,5 +106,6 @@
         </div>
     </div>
 </footer>
+@include('components.mobile-nav')
 </body>
 </html>

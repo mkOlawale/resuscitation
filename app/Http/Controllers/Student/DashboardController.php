@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Enrollment;
 use App\Services\ProgressService;
-use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
