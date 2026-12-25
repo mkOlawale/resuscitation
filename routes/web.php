@@ -56,7 +56,7 @@ Route::post('/webhooks/paystack', [WebhookController::class, 'paystack'])->name(
 Route::post('/webhooks/flutterwave', [WebhookController::class, 'flutterwave'])->name('webhooks.flutterwave');
 
 // Student
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     
        Route::get('/dashboard', function () {
         $user = auth()->user();
@@ -96,7 +96,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Instructor
-Route::middleware(['auth', 'verified', 'instructor'])->prefix('instructor')->name('instructor.')->group(function () {
+Route::middleware(['auth', 'instructor'])->prefix('instructor')->name('instructor.')->group(function () {
     Route::get('/', [InstructorDashboardController::class, 'index'])->name('dashboard');
     Route::get('/courses', [InstructorCourseController::class, 'index'])->name('courses.index');
     Route::get('/courses/{course}/students', [InstructorCourseController::class, 'students'])->name('courses.students');
