@@ -8,6 +8,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans antialiased bg-navy-50 text-navy-900 min-h-screen">
+    
 <div class="min-h-screen grid lg:grid-cols-2">
 
     {{-- Left brand panel --}}

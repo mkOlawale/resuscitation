@@ -12,9 +12,10 @@
     <meta property="og:url" content="{{ url()->current() }}">
     <link rel="canonical" href="{{ url()->current() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
 <body class="font-sans antialiased bg-navy-50 text-navy-900 min-h-screen flex flex-col pb-16 lg:pb-0">
-
+@include('components.page-loader')
 {{-- NAV --}}
 <header x-data="{ coursesOpen: false }" class="bg-white border-b border-navy-100 sticky top-0 z-40">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -101,11 +102,58 @@
                 </form>
             </div>
         </div>
-        <div class="mt-10 pt-6 border-t border-navy-800 text-sm text-navy-400">
-            &copy; {{ date('Y') }} Advance Resuscitation Academy. All rights reserved.
-        </div>
+       <div class="mt-10 pt-6 border-t border-navy-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-sm text-navy-400">
+    <p>&copy; {{ date('Y') }} Advance Resuscitation Academy. All rights reserved.</p>
+    <p class="text-xs text-navy-500">
+        Developed by
+        <a href="https://wa.me/2349052850098" target="_blank" rel="noopener noreferrer"
+           class="font-semibold text-teal-400 hover:text-teal-300 transition-colors">microX</a>
+    </p>
+</div>
     </div>
 </footer>
 @include('components.mobile-nav')
+@include('components.whatsapp-button')
+@stack('scripts')
+<script>
+(function () {
+    const loader = document.getElementById('pageLoader');
+    if (!loader) return;
+
+    // Show loader on first paint (already visible). Hide once page is fully loaded.
+    function hideLoader() {
+        loader.style.opacity = '0';
+        setTimeout(() => { loader.style.display = 'none'; }, 300);
+    }
+    if (document.readyState === 'complete') {
+        hideLoader();
+    } else {
+        window.addEventListener('load', hideLoader);
+    }
+
+    // Show loader on any internal navigation (link click)
+    document.addEventListener('click', function (e) {
+        const link = e.target.closest('a');
+        if (!link) return;
+        const href = link.getAttribute('href');
+        if (!href) return;
+        if (href.startsWith('http') && !href.startsWith(window.location.origin)) return; // external
+        if (href.startsWith('#')) return; // anchor
+        if (link.target === '_blank') return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // new tab shortcuts
+        if (link.hasAttribute('download')) return;
+
+        e.preventDefault();
+        loader.style.display = 'flex';
+        loader.style.opacity = '1';
+        setTimeout(() => { window.location.href = href; }, 150);
+    });
+
+    // Back/forward cache — hide loader when returning via history
+    window.addEventListener('pageshow', function (e) {
+        if (e.persisted) hideLoader();
+    });
+})();
+</script>
 </body>
 </html>
