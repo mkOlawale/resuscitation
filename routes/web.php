@@ -70,7 +70,7 @@ Route::middleware(['auth'])->group(function () {
     })->name('dashboard');
 
     Route::get('/student/dashboard', [StudentDashboardController::class, 'index'])->name('student.dashboard');
-
+    Route::get('/learn/{course}', [LearningController::class, 'courseOverview'])->name('learn.overview');
     Route::post('/learn/{course}/start', [LearningController::class, 'start'])->name('learn.start');
     Route::get('/learn/{course}/lesson/{lesson}', [LearningController::class, 'lesson'])->name('learn.lesson');
     Route::post('/learn/{course}/lesson/{lesson}/complete', [LearningController::class, 'completeLesson'])->name('learn.complete');

@@ -43,4 +43,41 @@ public function notes()
 {
     return $this->hasMany(LessonNote::class);
 }
+
+public function getEmbedUrlAttribute(): ?string
+{
+    if (!$this->video_url) return null;
+
+    $url = trim($this->video_url);
+
+    // YouTube
+    if ($this->video_provider === 'youtube' || str_contains($url, 'youtube.com') || str_contains($url, 'youtu.be')) {
+        // Already an embed URL
+        if (str_contains($url, '/embed/')) return $url;
+
+        // youtu.be/ID
+        if (preg_match('/youtu\.be\/([A-Za-z0-9_-]{11})/', $url, $m)) {
+            return 'https://www.youtube.com/embed/'.$m[1];
+        }
+        // youtube.com/watch?v=ID
+        if (preg_match('/[?&]v=([A-Za-z0-9_-]{11})/', $url, $m)) {
+            return 'https://www.youtube.com/embed/'.$m[1];
+        }
+        // youtube.com/shorts/ID
+        if (preg_match('/shorts\/([A-Za-z0-9_-]{11})/', $url, $m)) {
+            return 'https://www.youtube.com/embed/'.$m[1];
+        }
+        return $url;
+    }
+
+    // Vimeo
+    if ($this->video_provider === 'vimeo' || str_contains($url, 'vimeo.com')) {
+        if (preg_match('/vimeo\.com\/(?:video\/)?(\d+)/', $url, $m)) {
+            return 'https://player.vimeo.com/video/'.$m[1];
+        }
+        return $url;
+    }
+
+    return $url;
+}
 }

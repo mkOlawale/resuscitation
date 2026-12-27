@@ -38,6 +38,7 @@
         <div class="p-4 border-b border-navy-100 flex items-center justify-between">
             <p class="font-semibold text-navy-900 text-sm">Course Content</p>
             <button @click="sidebarOpen = false" class="lg:hidden text-navy-400">✕</button>
+            <a href="{{ route('learn.overview', $course) }}" class="text-xs text-teal-600 hover:underline mr-2">Overview</a>
         </div>
         <nav class="flex-1 overflow-y-auto p-2">
             @foreach($course->modules as $module)
@@ -66,6 +67,30 @@
                     </ul>
                 </div>
             @endforeach
+
+            @if(isset($quizzes) && $quizzes->count())
+    <div class="mb-2 mt-4 pt-4 border-t border-navy-100">
+        <p class="px-3 py-2 text-xs font-bold text-navy-500 uppercase tracking-wide">Assessments</p>
+        <ul class="space-y-0.5">
+            @foreach($quizzes as $q)
+                <li>
+                    <a href="{{ route('quizzes.show', [$course, $q]) }}"
+                       class="flex items-center gap-2 px-3 py-2 text-sm rounded-lg text-navy-700 hover:bg-navy-50 transition-colors">
+                        @if($q->is_final_exam)
+                            <span class="text-amber-500 flex-shrink-0">🏆</span>
+                        @else
+                            <span class="text-teal-500 flex-shrink-0">📝</span>
+                        @endif
+                        <span class="flex-1 truncate">{{ $q->title }}</span>
+                        @if($q->is_mandatory)
+                            <span class="text-[10px] font-bold text-red-500">REQ</span>
+                        @endif
+                    </a>
+                </li>
+            @endforeach
+        </ul>
+    </div>
+@endif
         </nav>
     </aside>
 
@@ -97,17 +122,13 @@
         </div>
 
         {{-- Content --}}
-        @if($lesson->type === 'video' && $lesson->video_url)
-            <div class="bg-black rounded-xl overflow-hidden aspect-video mb-6">
-                <iframe src="{{ $lesson->video_url }}" class="w-full h-full" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
-            </div>
-        @elseif($lesson->type === 'theory' || $lesson->type === 'pdf')
-            <div class="bg-white rounded-xl border border-navy-100 p-6 lg:p-8 mb-6">
-                <div class="prose prose-navy max-w-none text-navy-800">
-                    {!! $lesson->content !!}
-                </div>
-            </div>
-        @endif
+      @if($lesson->type === 'video' && $lesson->embed_url)
+    <div class="bg-black rounded-xl overflow-hidden aspect-video mb-6">
+        <iframe src="{{ $lesson->embed_url }}" class="w-full h-full" frameborder="0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+    </div>
+    @elseif($lesson->type === 'video' && !$lesson->embed_url)
+        <x-alert type="warning" class="mb-6">No video URL set for this lesson. Contact your instructor.</x-alert>
+    @endif
 
         {{-- Mark complete --}}
         @if($hasAccess)
@@ -155,6 +176,21 @@
                     <button onclick="saveNote()" class="bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold px-4 rounded-lg">Save</button>
                 </div>
             </div>
+        @endif
+
+        @if(!$nextLesson && isset($quizzes) && $quizzes->count())
+            <x-card class="mt-6 bg-teal-50 border-teal-200">
+                <p class="text-sm font-semibold text-navy-900">You've reached the end of the lessons.</p>
+                <p class="text-xs text-navy-600 mt-1">Complete your assessments to finish the course.</p>
+                <div class="mt-3 flex flex-wrap gap-2">
+                    @foreach($quizzes as $q)
+                        <a href="{{ route('quizzes.show', [$course, $q]) }}"
+                        class="inline-flex items-center gap-1 bg-teal-500 hover:bg-teal-600 text-white text-xs font-semibold px-3 py-2 rounded-lg">
+                            📝 {{ $q->title }}
+                        </a>
+                    @endforeach
+                </div>
+            </x-card>
         @endif
 
         {{-- Prev / Next --}}

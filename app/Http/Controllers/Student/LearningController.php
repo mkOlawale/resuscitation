@@ -46,50 +46,100 @@ class LearningController extends Controller
         return redirect()->route('learn.lesson', [$course, $firstLesson]);
     }
 
-    public function lesson(Course $course, Lesson $lesson)
-    {
-        $user = auth()->user();
+  public function lesson(Course $course, Lesson $lesson)
+{
+    $user = auth()->user();
 
-        if (!$course->is_published || !$lesson->is_published) {
-            abort(404);
-        }
-
-        $lessonCourse = $lesson->module->course;
-        if ($lessonCourse->id !== $course->id) {
-            abort(404);
-        }
-
-        if (!$this->enrollments->hasAccess($user, $course) && !$lesson->is_free_preview) {
-            return redirect()->route('courses.show', $course->slug)
-                ->with('error', 'Purchase this course to access the lessons.');
-        }
-
-        $course->load(['modules' => fn($q) => $q->where('is_published', true)->orderBy('sort_order'),
-                       'modules.lessons' => fn($q) => $q->where('is_published', true)->orderBy('sort_order')]);
-
-        $progress = $this->progress->courseProgress($user, $course);
-        $isBookmarked = LessonBookmark::where('user_id', $user->id)->where('lesson_id', $lesson->id)->exists();
-        $lessonProgress = $user->lessonProgressFor($lesson->id);
-        $notes = LessonNote::where('user_id', $user->id)->where('lesson_id', $lesson->id)->latest()->get();
-        $hasAccess = $this->enrollments->hasAccess($user, $course) || $lesson->is_free_preview;
-
-        // Prev/next lesson
-        $allLessons = $course->modules->flatMap(fn($m) => $m->lessons)->values();
-        $currentIndex = $allLessons->search(fn($l) => $l->id === $lesson->id);
-        $prevLesson = $currentIndex > 0 ? $allLessons[$currentIndex - 1] : null;
-        $nextLesson = $currentIndex < $allLessons->count() - 1 ? $allLessons[$currentIndex + 1] : null;
-
-        // Touch progress (to remember last accessed)
-        \App\Models\LessonProgress::updateOrCreate(
-            ['user_id' => $user->id, 'lesson_id' => $lesson->id],
-            []
-        );
-
-        return view('student.learn', compact(
-            'course', 'lesson', 'progress', 'isBookmarked', 'lessonProgress',
-            'notes', 'prevLesson', 'nextLesson', 'hasAccess'
-        ));
+    if (!$course->is_published || !$lesson->is_published) {
+        abort(404);
     }
+
+    $lessonCourse = $lesson->module->course;
+    if ($lessonCourse->id !== $course->id) {
+        abort(404);
+    }
+
+    if (!$this->enrollments->hasAccess($user, $course) && !$lesson->is_free_preview) {
+        return redirect()->route('courses.show', $course->slug)
+            ->with('error', 'Purchase this course to access the lessons.');
+    }
+
+    $course->load([
+        'modules' => fn($q) => $q->where('is_published', true)->orderBy('sort_order'),
+        'modules.lessons' => fn($q) => $q->where('is_published', true)->orderBy('sort_order'),
+    ]);
+
+    $quizzes = $course->quizzes()
+        ->where('is_published', true)
+        ->orderByDesc('is_final_exam')
+        ->orderBy('id')
+        ->get();
+
+    $progress = $this->progress->courseProgress($user, $course);
+    $isBookmarked = LessonBookmark::where('user_id', $user->id)->where('lesson_id', $lesson->id)->exists();
+    $lessonProgress = $user->lessonProgressFor($lesson->id);
+    $notes = LessonNote::where('user_id', $user->id)->where('lesson_id', $lesson->id)->latest()->get();
+    $hasAccess = $this->enrollments->hasAccess($user, $course) || $lesson->is_free_preview;
+
+    $allLessons = $course->modules->flatMap(fn($m) => $m->lessons)->values();
+    $currentIndex = $allLessons->search(fn($l) => $l->id === $lesson->id);
+    $prevLesson = $currentIndex > 0 ? $allLessons[$currentIndex - 1] : null;
+    $nextLesson = $currentIndex < $allLessons->count() - 1 ? $allLessons[$currentIndex + 1] : null;
+
+    \App\Models\LessonProgress::updateOrCreate(
+        ['user_id' => $user->id, 'lesson_id' => $lesson->id],
+        []
+    );
+
+    return view('student.learn', compact(
+        'course', 'lesson', 'progress', 'isBookmarked', 'lessonProgress',
+        'notes', 'prevLesson', 'nextLesson', 'hasAccess', 'quizzes'
+    ));
+}
+
+public function courseOverview(Course $course)
+{
+    $user = auth()->user();
+
+    if (!$course->is_published) {
+        abort(404);
+    }
+
+    if (!$this->enrollments->hasAccess($user, $course)) {
+        return redirect()->route('courses.show', $course->slug)
+            ->with('error', 'Enrol in this course to access its content.');
+    }
+
+    $course->load([
+        'modules' => fn($q) => $q->where('is_published', true)->orderBy('sort_order'),
+        'modules.lessons' => fn($q) => $q->where('is_published', true)->orderBy('sort_order'),
+    ]);
+
+    $quizzes = $course->quizzes()
+        ->where('is_published', true)
+        ->orderByDesc('is_final_exam')
+        ->orderBy('id')
+        ->withCount('questions')
+        ->get();
+
+    $progress = $this->progress->courseProgress($user, $course);
+
+    $lessonIds = $course->modules->flatMap(fn($m) => $m->lessons->pluck('id'));
+    $completedIds = \App\Models\LessonProgress::where('user_id', $user->id)
+        ->whereIn('lesson_id', $lessonIds)
+        ->where('is_completed', true)
+        ->pluck('lesson_id')
+        ->toArray();
+
+    $attemptsByQuiz = \App\Models\QuizAttempt::where('user_id', $user->id)
+        ->whereIn('quiz_id', $quizzes->pluck('id'))
+        ->get()
+        ->groupBy('quiz_id');
+
+    return view('student.course-overview', compact(
+        'course', 'quizzes', 'progress', 'completedIds', 'attemptsByQuiz'
+    ));
+}
 
     public function completeLesson(Course $course, Lesson $lesson)
     {

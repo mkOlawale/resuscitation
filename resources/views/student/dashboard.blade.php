@@ -46,12 +46,18 @@
                         @if($enrollment->completed_at)
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-medium">✓ Completed</span>
                         @endif
-                        <form method="POST" action="{{ route('learn.start', $course) }}" class="mt-2">
-                            @csrf
-                            <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-                                {{ $enrollment->completed_at ? 'Review Course' : ($p['percentage'] > 0 ? 'Continue Learning' : 'Start Learning') }}
-                            </button>
-                        </form>
+                      <div class="mt-2 grid grid-cols-2 gap-2">
+    <a href="{{ route('learn.overview', $course) }}"
+       class="w-full bg-teal-500 hover:bg-teal-600 text-white text-sm font-semibold px-3 py-2 rounded-lg text-center">
+        {{ $enrollment->completed_at ? 'Review' : ($p['percentage'] > 0 ? 'Continue' : 'Start') }}
+    </a>
+    <form method="POST" action="{{ route('learn.start', $course) }}">
+        @csrf
+        <button type="submit" class="w-full bg-navy-800 hover:bg-navy-900 text-white text-sm font-semibold px-3 py-2 rounded-lg">
+            Open
+        </button>
+    </form>
+</div>
                     </div>
                 </div>
             </div>
