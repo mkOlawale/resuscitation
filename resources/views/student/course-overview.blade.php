@@ -87,7 +87,7 @@
             </div>
         @else
             <x-card padding="p-6 text-center">
-                <p class="text-sm text-navy-500">No assessments published yet.</p>
+                <p class="text-sm text-navy-500">No assessment published yets.</p>
             </x-card>
         @endif
     </div>
